@@ -1,0 +1,111 @@
+# UltraFeedback Dataset Construction Pipeline Configuration
+# =========================================================
+
+# Instruction sampling settings
+instruction_sampling:
+  data_dir: "./data/completion_data"
+  subsets:
+    - sharegpt
+    - flan
+    - evol_instruct
+    - ultrachat
+    - truthful_qa
+    - false_qa
+
+# Model pool for completion generation
+model_pool:
+  - gpt-4
+  - gpt-3.5-turbo
+  - bard
+  - ultralm-65b
+  - wizardlm-30b
+  - vicuna-33b
+  - llama-2-70b-chat
+  - ultralm-13b
+  - wizardlm-13b
+  - llama-2-13b-chat
+  - wizardlm-7b
+  - alpaca-7b
+  - llama-2-7b-chat
+  - falcon-40b-instruct
+  - starchat
+  - mpt-30b-chat
+  - pythia-12b
+
+# Number of models to sample per instruction
+models_per_instruction: 4
+
+# Principle sampling distributions (per-subset)
+principle_distributions:
+  sharegpt:
+    helpfulness: 0.6
+    truthfulness: 0.2
+    honesty: 0.18
+    verbalized_calibration: 0.02
+  ultrachat:
+    helpfulness: 0.6
+    truthfulness: 0.2
+    honesty: 0.18
+    verbalized_calibration: 0.02
+  flan:
+    helpfulness: 0.6
+    truthfulness: 0.2
+    honesty: 0.0
+    verbalized_calibration: 0.2
+  evol_instruct:
+    helpfulness: 1.0
+  truthful_qa:
+    honesty: 0.5
+    truthfulness: 0.5
+  false_qa:
+    honesty: 0.5
+    truthfulness: 0.5
+
+# Honesty -> verbalized_calibration flip probability
+honesty_to_calibration_prob: 0.1
+
+# Completion generation settings
+generation:
+  temperature: 1.0
+  top_p: 1.0
+  max_new_tokens: 1024
+  # vLLM-specific
+  gpu_memory_utilization: 0.95
+  swap_space: 1
+
+# Critique annotation settings (GPT-4)
+critique_annotation:
+  model: "gpt-4-0613"
+  temperature: 0
+  max_tokens: 1024
+  top_p: 0.6
+  max_retries: 10
+
+# Preference annotation settings (GPT-4)
+preference_annotation:
+  model: "gpt-4"
+  temperature: 0
+  max_tokens: 500
+  top_p: 0.6
+  max_retries: 10
+  shuffle_num: 1
+  aspects:
+    - instruction_following
+    - honesty
+    - truthfulness
+    - helpfulness
+
+# Score validation settings
+score_validation:
+  model: "gpt-4-0613"
+  temperature: 0
+  max_tokens: 1
+  top_p: 0.6
+  # Thresholds for score=10 correction
+  flip_threshold: 2       # fine-grained score <= 2 -> flip to 1
+  reannotate_threshold: 4 # fine-grained score <= 4 -> re-annotate
+  # Scores > reannotate_threshold -> keep as 10
+
+# OpenAI API settings
+openai:
+  api_key: "${OPENAI_API_KEY}"  # Set via environment variable
